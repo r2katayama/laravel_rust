@@ -1,0 +1,17 @@
+# Rust
+/target
+
+# Node と Vite
+/node_modules
+/.vite
+
+# Vite のビルド出力と開発サーバの hot ファイル
+/public/build
+/public/hot
+
+# Vite の SSR バンドル
+/bootstrap/ssr
+
+# ローカル環境
+.env
+/.cargo/config.local.toml

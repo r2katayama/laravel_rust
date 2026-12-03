@@ -1,0 +1,26 @@
+[package]
+name = "laravel_rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# パッケージ名を変えても、ライブラリ名は `app` のままにする。
+[lib]
+name = "app"
+
+[dependencies]
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tracing = "0.1"
+
+# 行番号テーブルだけ残すと、パニックとバックトレースの位置を保ったままビルドが速く、バイナリが小さくなる。
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

@@ -1,0 +1,48 @@
+name: laravel_rust
+
+services:
+    app:
+        container_name: laravel_rust_app
+        build:
+            context: docker/app
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
+        command: laravel dev
+        init: true
+        working_dir: /app
+        volumes:
+            - .:/app
+            - cargo-registry:/usr/local/cargo/registry
+            - cargo-build:/usr/local/cargo/build
+        ports:
+            - '8105:8000'
+            - '5182:5182'
+        depends_on:
+            db:
+                condition: service_healthy
+
+    db:
+        container_name: laravel_rust_db
+        image: mysql:8.4
+        environment:
+            MYSQL_DATABASE: laravel
+            MYSQL_USER: laravel
+            MYSQL_PASSWORD: secret
+            MYSQL_ROOT_PASSWORD: secret
+            TZ: Asia/Tokyo
+        volumes:
+            - db-data:/var/lib/mysql
+            - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+        ports:
+            - '33086:3306'
+        healthcheck:
+            test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -ularavel -psecret --silent']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    cargo-registry:
+    cargo-build:
+    db-data:
